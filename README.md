@@ -4,6 +4,8 @@
 [![rank](https://make.fun/badge/u-bryanphan-set-cover-blitz-minimum-subsets-in-least-bce0e499/C-kamei/makefun-set-cover-blitz/rank.svg)](https://make.fun/competition/u-bryanphan-set-cover-blitz-minimum-subsets-in-least-bce0e499)
 [![reward](https://make.fun/badge/u-bryanphan-set-cover-blitz-minimum-subsets-in-least-bce0e499/C-kamei/makefun-set-cover-blitz/reward.svg)](https://make.fun/competition/u-bryanphan-set-cover-blitz-minimum-subsets-in-least-bce0e499)
 
+[Bounty page](https://make.fun/bounty/u-bryanphan-set-cover-blitz-minimum-subsets-in-least-bce0e499)
+
 Entry for the [make.fun](https://make.fun) bounty
 **Set Cover Blitz: Minimum Subsets in Least CPU** — find the exact minimum
 number of subsets covering the universe across batches of Set Cover
@@ -41,14 +43,15 @@ iteration order, so two runs write byte-identical output.
 ## Measured results
 
 Local benchmarks on this machine (CPython 3.12.3, `python3 -P -s`,
-median CPU time, interpreter start included):
+median CPU time, interpreter start included; rebuild, 7 runs each,
+`/tmp/in` cleaned per run):
 
 | Case | CPU time (median) |
 | --- | --- |
-| ex1-brief (2 instances) | 42.6 ms |
-| ex2-edges (40 instances) | 360.1 ms |
-| p1-practice (62 instances) | 637.0 ms |
-| p2-large (49 instances) | 616.1 ms |
+| ex1-brief (2 instances) | 32.9 ms |
+| ex2-edges (40 instances) | 285.0 ms |
+| p1-practice (62 instances) | 516.1 ms |
+| p2-large (49 instances) | 622.1 ms |
 
 Correctness: all 4 public examples byte-identical to the kit's reference
 outputs, deterministic across runs. Hold-out: 160 seeded random instances

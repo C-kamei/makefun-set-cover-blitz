@@ -28,6 +28,7 @@ dependence in the output):
 """
 
 import bisect
+import heapq
 import os
 import random
 import sys
@@ -37,8 +38,10 @@ from operator import and_, neg
 sys.setrecursionlimit(10000)
 
 
-def _greedy_cover(masks, rem, order):
-    """Greedy cover size; `order` breaks ties deterministically."""
+def _greedy_cover(masks, rem, order, cap=None):
+    """Greedy cover size; `order` breaks ties deterministically.
+    With `cap` set, stops as soon as the count reaches it (the caller
+    only cares whether the cover beats the current best)."""
     r = rem
     n = 0
     while r:
@@ -51,6 +54,8 @@ def _greedy_cover(masks, rem, order):
                 best = m
         r &= ~best
         n += 1
+        if cap is not None and n >= cap:
+            return n
     return n
 
 
@@ -185,20 +190,7 @@ def _solve_one(U, subsets):
     for _ in range(20):
         order = list(masks)
         rng.shuffle(order)
-        r = rem
-        n = 0
-        while r:
-            best = 0
-            best_gain = -1
-            for mm in order:
-                g = (mm & r).bit_count()
-                if g > best_gain:
-                    best_gain = g
-                    best = mm
-            r &= ~best
-            n += 1
-            if n >= ub:
-                break
+        n = _greedy_cover(masks, rem, order, cap=ub)
         if n < ub:
             ub = n
             if ub <= lb:
@@ -223,10 +215,16 @@ def _solve_one(U, subsets):
 
     def bound_value(mask, d):
         """Smallest n such that the n largest restricted gains cover
-        the mask, or d + 1 when even the top-d gains fall short."""
+        the mask, or d + 1 when even the top-d gains fall short.
+        Only the top d gains matter, so when d is small relative to
+        the number of subsets, take them with nlargest instead of a
+        full sort (same result, less work)."""
         rn = bit_count(mask)
-        gains = sorted(map(bit_count, map(and_, masks_t, repeat(mask))),
-                       reverse=True)
+        gains = list(map(bit_count, map(and_, masks_t, repeat(mask))))
+        if d * 2 < len(gains):
+            gains = heapq.nlargest(d, gains)
+        else:
+            gains.sort(reverse=True)
         tot = 0
         for i, g in enumerate(gains):
             if g == 0:
